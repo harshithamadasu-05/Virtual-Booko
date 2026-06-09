@@ -10,8 +10,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v4
-      - uses: actions/upload-pages-artifact@v1
+      - name: Prepare deployment files
+        run: |
+          mkdir -p public
+          rsync -av --exclude='.git' --exclude='.github' --exclude='README.md' --exclude='netlify.toml' ./ public/
+          ls -la public
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v3
         with:
-          path: ./
-      - uses: actions/deploy-pages@v2
+          personal_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: gh-pages
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'
