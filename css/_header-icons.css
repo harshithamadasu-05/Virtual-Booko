@@ -1,0 +1,9 @@
+/* header icon helpers (separate for clarity) */
+.site-header h1{display:inline-flex;align-items:center;gap:10px}
+.title-icon{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px}
+.title-icon svg{width:42px;height:42px}
+.subtitle{display:inline-flex;align-items:center;gap:8px;margin:6px 0 0;opacity:0.95}
+.subtitle-icon svg{width:18px;height:18px}
+/* small accent for title */
+.site-header h1{font-weight:700}
+.site-header .subtitle{color:rgba(20,20,20,0.8);font-weight:500}

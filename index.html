@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Virtual Book Storage</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1><span class="title-icon" aria-hidden="true"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><rect width="64" height="64" rx="12" fill="#fff1f6"/><path d="M18 18h28v28H18z" fill="#ffd1e6"/><path d="M22 26c0-1.1.9-2 2-2h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H24c-1.1 0-2-.9-2-2V26z" fill="#fff" opacity="0.9"/><path d="M32 32c2 0 4 1.6 4 3.6S34 39.2 32 39.2 28 37.6 28 35.6 30 32 32 32z" fill="#ff9ab6"/></g></svg></span>Mercy's Booko</h1>
+    <p class="subtitle"><span class="subtitle-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6-4.35-9-6.9C-1 9.1 6 4 12 9c6-5 13 0 9 5.9C18 16.65 12 21 12 21z" fill="#ff9ab6"/></svg></span>Hover, click and explore.</p>
+    <div class="controls">
+      <button id="addBtn" class="btn"><span class="icon"><!-- plus -->
+        <svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11 11V5h2v6h6v2h-6v6h-2v-6H5v-2z" fill="currentColor"/></svg>
+      </span> Add Book</button>
+      <button id="clearBtn" class="btn ghost"><span class="icon"><!-- trash -->
+        <svg viewBox="0 0 24 24" width="16" height="16" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 7h12v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zm3-4h6l1 1h4v2H2V4h4l1-1z" fill="currentColor"/></svg>
+      </span> Clear All</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="bookshelf-wrap">
+      <div class="room">
+        <div class="lamp left" aria-hidden="true">
+          <div class="lamp-stand"></div>
+          <div class="lamp-shade"></div>
+        </div>
+
+        <div class="window" aria-hidden="true">
+          <div class="window-pane"></div>
+        </div>
+
+        <div class="character" id="character" aria-hidden="true">
+          <!-- simple stylized cute anime girl SVG -->
+          <svg width="160" height="260" viewBox="0 0 160 260" xmlns="http://www.w3.org/2000/svg" role="img">
+            <defs>
+              <linearGradient id="hairGrad" x1="0" x2="1">
+                <stop offset="0" stop-color="#ffd1e6"/>
+                <stop offset="1" stop-color="#d7b3ff"/>
+              </linearGradient>
+            </defs>
+            <g transform="translate(10,6)">
+              <!-- body -->
+              <ellipse cx="70" cy="200" rx="42" ry="34" fill="#ffdfe8"/>
+              <!-- arm (waving) -->
+              <g class="arm" transform="translate(50,150)" style="transform-origin:50px 10px">
+                <rect x="0" y="0" width="10" height="56" rx="6" fill="#ffdfe8" class="arm-rect"/>
+                <circle cx="9" cy="66" r="8" fill="#ffdfe8"/>
+              </g>
+              <!-- head -->
+              <circle cx="70" cy="110" r="44" fill="url(#hairGrad)"/>
+              <!-- face -->
+              <circle cx="56" cy="106" r="6" fill="#111" class="eye left"/>
+              <circle cx="84" cy="106" r="6" fill="#111" class="eye right"/>
+              <!-- mouth shapes: neutral and smile -->
+              <path class="mouth-neutral" d="M60 126 q10 6 20 0" stroke="#6b3e3e" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path class="mouth-smile" d="M60 122 q10 18 20 0" stroke="#6b3e3e" stroke-width="3" fill="none" stroke-linecap="round" opacity="0"/>
+              <!-- hair bows -->
+              <circle cx="100" cy="86" r="8" fill="#ff9ab6"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="shelf" id="shelf"></div>
+
+        <canvas id="bgCanvas" class="bg-canvas" aria-hidden="true"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-content" role="dialog" aria-modal="true">
+      <button class="modal-close" id="modalClose">✕</button>
+      <div class="modal-book" id="modalBook"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-actions">
+        <button id="modalEdit" class="btn">Edit</button>
+        <button id="modalDelete" class="btn ghost">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Book Modal -->
+  <div class="modal" id="addModal" aria-hidden="true">
+    <div class="modal-content large" role="dialog" aria-modal="true">
+      <button class="modal-close" id="addClose">✕</button>
+      <div class="detail-cover">
+        <div class="cover-preview" id="coverPreview">
+          <img id="coverImagePreview" alt="Cover Preview" />
+          <span class="cover-preview-text">BOOK</span>
+        </div>
+        <div style="padding:12px;display:flex;justify-content:space-between;align-items:center">
+          <div id="coverSmallInfo" style="font-weight:700"></div>
+          <div style="display:flex;gap:8px">
+            <button id="detailEdit" class="btn"><span class="icon"><svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/></svg></span>Edit</button>
+            <button id="detailDelete" class="btn ghost"><span class="icon"><svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M6 7h12v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7zm3-4h6l1 1h4v2H2V4h4l1-1z" fill="currentColor"/></svg></span>Delete</button>
+          </div>
+        </div>
+      </div>
+      <form id="addForm" class="add-form detail-meta">
+        <h3 id="formTitle">Add a Book</h3>
+        <input type="hidden" name="editIndex" />
+        <input type="hidden" name="coverData" />
+        <input type="hidden" name="pdfData" />
+        <div class="meta-row"><label style="flex:1">Title<input name="title" required autocomplete="off"/></label>
+          <label style="width:120px">Rating<select name="rating">
+            <option value="0">—</option>
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select></label>
+        </div>
+        <div class="meta-row"><label style="flex:1">Author<input name="author" autocomplete="off"/></label>
+          <label style="width:140px">Genre<input name="genre" placeholder="e.g. Fantasy" autocomplete="off"/></label>
+        </div>
+        <div class="meta-row"><label style="flex:1">Cover Image<input name="coverFile" type="file" accept="image/*"/></label>
+          <label style="width:140px">PDF File<input name="pdfFile" type="file" accept="application/pdf"/><span class="file-name" id="pdfFileName"></span></label>
+        </div>
+        <label>Review<textarea name="review" rows="6" placeholder="Write your thoughts..."></textarea></label>
+          <div style="display:flex;gap:8px;align-items:center">
+          <label style="flex-direction:row;align-items:center;gap:8px"><input name="readAgain" type="checkbox"/> Would read again</label>
+          <label style="margin-left:auto">Color<input name="color" type="color" value="#ffb6c1" /></label>
+        </div>
+        <div class="detail-actions">
+          <button type="submit" class="btn" id="saveBtn"><span class="icon"><svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h3.34v6h6.66V9h3.34L12 2z" fill="currentColor"/></svg></span>Save</button>
+          <button type="button" class="btn ghost" id="addCancel">Cancel</button>
+          <button type="button" class="btn" id="exportBtn"><span class="icon"><svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M5 20h14v-2H5v2zm7-14v8l4-4h-3V6h-2z" fill="currentColor"/></svg></span>Export JSON</button>
+          <button type="button" class="btn" id="openPdfBtn"><span class="icon"><svg viewBox="0 0 24 24" width="14" height="14" xmlns="http://www.w3.org/2000/svg"><path d="M12 2l7 7v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h5zm0 2H7v16h10V9h-5V4zm1 7l4 4h-3v3h-2v-3H9l4-4z" fill="currentColor"/></svg></span>Read PDF</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <small>Made with ❤️ — Mercy</small>
+  </footer>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>
