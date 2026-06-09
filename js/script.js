@@ -23,6 +23,8 @@ const pdfFileInput = addForm.querySelector('[name="pdfFile"]')
 const pdfDataInput = addForm.querySelector('[name="pdfData"]')
 const pdfFileName = document.getElementById('pdfFileName')
 const coverImagePreview = document.getElementById('coverImagePreview')
+const profilePhoto = document.getElementById('profilePhoto')
+const profileInput = document.getElementById('profileInput')
 
 function createBookNode(book, i){
   const el = document.createElement('div')
@@ -172,6 +174,7 @@ function shadeColor(c, amt){
 function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
 loadBooks()
+loadProfilePhoto()
 render()
 startParticles()
 enableParallax()
@@ -192,6 +195,12 @@ function loadBooks(){
     const data = localStorage.getItem('virtual_books')
     if(data) { const parsed = JSON.parse(data); if(Array.isArray(parsed) && parsed.length) { books.splice(0,books.length,...parsed) } }
   }catch(e){console.warn('Could not load books',e)}
+}
+
+function loadProfilePhoto(){
+  if(!profilePhoto) return
+  const photoData = localStorage.getItem('profile_image')
+  if(photoData){ profilePhoto.style.backgroundImage = `url(${photoData})`; profilePhoto.classList.add('has-photo') }
 }
 
 // drag-drop reorder handling on shelf
@@ -245,6 +254,24 @@ if(pdfFileInput){
       if(openPdfBtn){ openPdfBtn.disabled = false }
     }
     reader.readAsDataURL(file)
+  })
+}
+if(profileInput){
+  profileInput.addEventListener('change', ()=>{
+    const file = profileInput.files && profileInput.files[0]
+    if(!file) return
+    const reader = new FileReader()
+    reader.onload = ()=>{
+      const dataUrl = reader.result || ''
+      localStorage.setItem('profile_image', dataUrl)
+      if(profilePhoto){ profilePhoto.style.backgroundImage = `url(${dataUrl})`; profilePhoto.classList.add('has-photo') }
+    }
+    reader.readAsDataURL(file)
+  })
+}
+if(profilePhoto){
+  profilePhoto.addEventListener('click', ()=>{
+    if(profileInput){ profileInput.click() }
   })
 }
 addForm.addEventListener('submit', e=>{
